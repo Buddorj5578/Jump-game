@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Вэб хуудасны гарчиг -->
+  <title>Easy Jump Game</title>
+
+  <style>
+    /* Бие хэсгийн үндсэн загвар */
+    body {
+      background: black;        /* Арын өнгө */
+      color: white;             /* Текстийн өнгө */
+      text-align: center;       /* Текстийг төвд байрлуулах */
+      font-family: Arial;       /* Фонт */
+    }
+
+    /* Онооны текст */
+    #score {
+      font-size: 24px;          /* Үсгийн хэмжээ */
+      margin: 10px;             /* Гадна зай */
+    }
+
+    /* Тоглоомын талбай */
+    #game {
+      width: 600px;             /* Өргөн */
+      height: 200px;            /* Өндөр */
+      border: 2px solid white;  /* Хүрээ */
+      margin: auto;             /* Төвд байрлуулах */
+      position: relative;       /* Доторх элементүүдэд суурь */
+      overflow: hidden;         /* Гадна гарсан зүйлийг нуух */
+    }
+
+    /* Тоглогч */
+    #player {
+      width: 40px;
+      height: 40px;
+      background: red;          /* Улаан өнгө */
+      position: absolute;
+      bottom: 0;               /* Доод талд */
+      left: 50px;              /* Зүүнээс 50px */
+    }
+
+    /* Дайсан */
+    #enemy {
+      width: 40px;
+      height: 40px;
+      background: green;        /* Ногоон өнгө */
+      position: absolute;
+      bottom: 0;
+      left: 600px;              /* Эхлээд баруун талд */
+    }
+
+    /* Game over текст */
+    #gameOver {
+      display: none;            /* Эхэндээ харагдахгүй */
+      font-size: 32px;
+      color: red;
+      margin-top: 20px;
+    }
+
+    /* Үсрэх үед ашиглагдах class */
+    .jump {
+      animation: jump 0.5s;     /* jump animation 0.5 секунд */
+    }
+
+    /* Үсрэх animation */
+    @keyframes jump {
+      0% { bottom: 0; }         /* Эхлэл */
+      50% { bottom: 100px; }    /* Дээд цэг */
+      100% { bottom: 0; }       /* Буцаж бууна */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Тоглоомын гарчиг -->
+  <h1>Jump Game</h1>
+
+  <!-- Оноо -->
+  <div id="score">Score: 0</div>
+
+  <!-- Тоглоомын талбай -->
+  <div id="game">
+    <div id="player"></div>     <!-- Тоглогч -->
+    <div id="enemy"></div>      <!-- Дайсан -->
+  </div>
+
+  <!-- Game over мессеж -->
+  <div id="gameOver">GAME OVER</div>
+
+  <script>
+    // HTML элементүүдийг JavaScript-д холбох
+    let player = document.getElementById("player");
+    let enemy = document.getElementById("enemy");
+    let scoreText = document.getElementById("score");
+    let gameOverText = document.getElementById("gameOver");
+
+    // Оноо
+    let score = 0;
+
+    // Тоглоом үргэлжилж байгаа эсэх
+    let gameRunning = true;
+
+    // SPACE дарвал үсрэх
+    document.addEventListener("keydown", function (e) {
+      // Space товч дарагдсан эсэхийг шалгана
+      if (e.code === "Space" && gameRunning) {
+        player.classList.add("jump"); // jump class нэмэх
+
+        // 0.5 секундын дараа class-ыг арилгах
+        setTimeout(() => {
+          player.classList.remove("jump");
+        }, 500);
+      }
+    });
+
+    // Дайсны хөдөлгөөн (20ms тутамд)
+    let enemyMove = setInterval(() => {
+      // Хэрвээ тоглоом дууссан бол зогсооно
+      if (!gameRunning) return;
+
+      // Дайсны одоогийн байрлал
+      let enemyLeft = enemy.offsetLeft;
+
+      // Дайсныг зүүн тийш хөдөлгөх
+      enemy.style.left = enemyLeft - 5 + "px";
+
+      // Дайсан дэлгэцнээс гарвал
+      if (enemyLeft < -40) {
+        enemy.style.left = "600px";   // Баруун талаас дахин эхлүүлэх
+        score++;                      // Оноо нэмэх
+        scoreText.innerText = "Score: " + score;
+      }
+
+      // Тоглогчийн доод байрлалыг авах
+      let playerBottom = parseInt(
+        window.getComputedStyle(player).getPropertyValue("bottom")
+      );
+
+      // Мөргөлдөөн шалгах
+      if (enemyLeft < 90 && enemyLeft > 50 && playerBottom < 40) {
+        gameRunning = false;                 // Тоглоом зогсоох
+        gameOverText.style.display = "block"; // GAME OVER харуулах
+      }
+    }, 20);
+  </script>
+</body>
+</html>
